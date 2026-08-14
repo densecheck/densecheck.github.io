@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 560" width="100%" height="100%" style="background-color: #0F0F11; border-radius: 12px;">
+  <defs>
+    <linearGradient id="indexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#6b21a8" />
+    </linearGradient>
+    <linearGradient id="valueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+    </marker>
+  </defs>
+
+  <text x="475" y="45" text-anchor="middle" fill="#F4F4F5" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="24" letter-spacing="1">DENSECHECK ARCHITECTURE</text>
+  <text x="475" y="70" text-anchor="middle" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-weight="400" font-size="14">Bijective Mapping Between Natural Numbers and F# Domain Models</text>
+
+  <g transform="translate(40, 110)">
+    <rect width="220" height="390" rx="8" fill="#1E1E24" stroke="#2D2D35" stroke-width="1.5" />
+    <text x="110" y="30" text-anchor="middle" fill="#3b82f6" font-family="system-ui, sans-serif" font-weight="700" font-size="13" letter-spacing="0.5">INDEX SPACE (bigint)</text>
+    
+    <g transform="translate(20, 60)">
+      <rect width="180" height="40" rx="6" fill="url(#indexGrad)" />
+      <text x="90" y="25" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="14">0I</text>
+      
+      <rect y="55" width="180" height="40" rx="6" fill="#2D2D35" stroke="#3F3F46" />
+      <text x="90" y="80" text-anchor="middle" fill="#E4E4E7" font-family="monospace" font-weight="bold" font-size="14">1I</text>
+
+      <rect y="110" width="180" height="40" rx="6" fill="#2D2D35" stroke="#3F3F46" />
+      <text x="90" y="135" text-anchor="middle" fill="#E4E4E7" font-family="monospace" font-weight="bold" font-size="14">2I</text>
+
+      <rect y="165" width="180" height="40" rx="6" fill="#2D2D35" stroke="#3F3F46" />
+      <text x="90" y="190" text-anchor="middle" fill="#E4E4E7" font-family="monospace" font-weight="bold" font-size="14">3I</text>
+
+      <text x="90" y="240" text-anchor="middle" fill="#71717A" font-family="monospace" font-weight="bold" font-size="20">...</text>
+
+      <rect y="270" width="180" height="45" rx="6" fill="#1E1B4B" stroke="#3b82f6" stroke-dasharray="4 2" />
+      <text x="90" y="296" text-anchor="middle" fill="#93C5FD" font-family="monospace" font-size="11" font-weight="bold">123987123...987234I</text>
+    </g>
+  </g>
+
+  <path d="M 265 190 L 315 210" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-blue)" fill="none" opacity="0.8" />
+  <path d="M 265 415 L 315 360" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow-blue)" fill="none" stroke-dasharray="4 4" opacity="0.6" />
+
+  <g transform="translate(320, 110)">
+    <rect width="310" height="390" rx="12" fill="#181820" stroke="url(#coreGrad)" stroke-width="2" />
+    <text x="155" y="30" text-anchor="middle" fill="#C084FC" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="0.5">DENSECHECK ENGINE</text>
+    <text x="155" y="48" text-anchor="middle" fill="#71717A" font-family="system-ui, sans-serif" font-size="11">getIndex&lt;'T&gt;() activation via reflection</text>
+
+    <g transform="translate(20, 70)">
+      <rect width="270" height="110" rx="8" fill="#22222E" stroke="#4C1D95" stroke-width="1" />
+      <text x="15" y="22" fill="#E9D5FF" font-family="system-ui, sans-serif" font-weight="700" font-size="12">1. Type Geometry Analysis</text>
+      <text x="25" y="46" fill="#A78BFA" font-family="monospace" font-size="11">▪ FSharpType.IsUnion (Sum / Cases)</text>
+      <text x="25" y="66" fill="#A78BFA" font-family="monospace" font-size="11">▪ FSharpType.IsRecord (Product / Fields)</text>
+      <text x="25" y="86" fill="#A78BFA" font-family="monospace" font-size="11">▪ Generics (Set&lt;_&gt;, list&lt;_&gt;, Map&lt;_,_&gt;)</text>
+    </g>
+
+    <g transform="translate(20, 195)">
+      <rect width="270" height="175" rx="8" fill="#22222E" stroke="#4C1D95" stroke-width="1" />
+      <text x="15" y="22" fill="#E9D5FF" font-family="system-ui, sans-serif" font-weight="700" font-size="12">2. Gödelian / Pairing Functions</text>
+      
+      <rect x="15" y="38" width="240" height="26" rx="4" fill="#0F172A" stroke="#334155" />
+      <text x="25" y="54" fill="#93C5FD" font-family="monospace" font-size="11">MonoPairing.unpair (z)</text>
+      
+      <rect x="15" y="70" width="240" height="26" rx="4" fill="#0F172A" stroke="#334155" />
+      <text x="25" y="86" fill="#93C5FD" font-family="monospace" font-size="11">decodeParts n (Splits fields)</text>
+
+      <rect x="15" y="102" width="240" height="26" rx="4" fill="#0F172A" stroke="#334155" />
+      <text x="25" y="118" fill="#93C5FD" font-family="monospace" font-size="11">nat2Set (Bitwise Exponent Sets)</text>
+
+      <rect x="15" y="134" width="240" height="28" rx="4" fill="#581C87" />
+      <text x="25" y="151" fill="#F3E8FF" font-family="system-ui, sans-serif" font-weight="600" font-size="11">Systematic, gapless instantiation</text>
+    </g>
+  </g>
+
+  <path d="M 635 210 L 685 190" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)" fill="none" opacity="0.8" />
+  <path d="M 635 360 L 685 415" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)" fill="none" stroke-dasharray="4 4" opacity="0.6" />
+
+  <g transform="translate(690, 110)">
+    <rect width="220" height="390" rx="8" fill="#1E1E24" stroke="#2D2D35" stroke-width="1.5" />
+    <text x="110" y="30" text-anchor="middle" fill="#10b981" font-family="system-ui, sans-serif" font-weight="700" font-size="13" letter-spacing="0.5">VALUE SPACE ('T Instances)</text>
+
+    <g transform="translate(15, 60)">
+      <rect width="190" height="40" rx="6" fill="url(#valueGrad)" />
+      <text x="95" y="25" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="13">Allow</text>
+      
+      <rect y="55" width="190" height="40" rx="6" fill="#2D2D35" stroke="#3F3F46" />
+      <text x="95" y="80" text-anchor="middle" fill="#E4E4E7" font-family="monospace" font-weight="bold" font-size="13">Deny</text>
+
+      <rect y="110" width="190" height="40" rx="6" fill="#2D2D35" stroke="#3F3F46" />
+      <text x="95" y="134" text-anchor="middle" fill="#E4E4E7" font-family="monospace" font-weight="bold" font-size="12">HasRole Admin</text>
+
+      <rect y="165" width="190" height="40" rx="6" fill="#2D2D35" stroke="#3F3F46" />
+      <text x="95" y="188" text-anchor="middle" fill="#E4E4E7" font-family="monospace" font-weight="bold" font-size="11">And(Allow, Allow)</text>
+
+      <text x="95" y="240" text-anchor="middle" fill="#71717A" font-family="monospace" font-weight="bold" font-size="20">...</text>
+
+      <rect y="270" width="190" height="100" rx="6" fill="#111827" stroke="#10b981" stroke-dasharray="4 2" />
+      <text x="12" y="292" fill="#A7F3D0" font-family="monospace" font-size="10" font-weight="bold">Or(</text>
+      <text x="24" y="312" fill="#A7F3D0" font-family="monospace" font-size="10" font-weight="bold">  And(HasRole Admin, ...),</text>
+      <text x="24" y="332" fill="#A7F3D0" font-family="monospace" font-size="10" font-weight="bold">  Not(Or(Deny, Viewer))</text>
+      <text x="12" y="352" fill="#A7F3D0" font-family="monospace" font-size="10" font-weight="bold">)</text>
+    </g>
+  </g>
+
+  <path d="M 40 515 L 910 515" stroke="#2D2D35" stroke-width="1" />
+  <text x="45" y="538" fill="#E4E4E7" font-family="system-ui, sans-serif" font-weight="bold" font-size="12">Core Insight:</text>
+  <text x="135" y="538" fill="#A1A1AA" font-family="system-ui, sans-serif" font-size="12">Unlike random property testing (FsCheck), DenseCheck maps indices deterministically. Structural complexity scales naturally with index size.</text>
+</svg>
