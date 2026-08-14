@@ -1,14 +1,15 @@
-<header class="site-header">
-  <a class="brand" href="#top" aria-label="DenseCheck home">
-    <span class="brand__mark" aria-hidden="true">D<span>C</span></span>
-    <span>DenseCheck</span>
-  </a>
+---
+import Brand from "./Brand.astro";
+---
 
-  <nav class="site-nav" aria-label="Primary navigation">
+<header class="site-header">
+  <Brand />
+
+  <nav aria-label="Primary navigation">
     <a href="#premise">The premise</a>
     <a href="#fsharp">F# library</a>
     <a
-      class="nav-source"
+      class="source"
       href="https://github.com/sgoguen/DenseCheck"
       target="_blank"
       rel="noreferrer"
@@ -17,3 +18,55 @@
     </a>
   </nav>
 </header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 5.5rem;
+    border-bottom: 1px solid rgb(255 255 255 / 7%);
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.25rem);
+    align-items: center;
+  }
+
+  nav a {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  nav a:hover {
+    color: var(--text);
+  }
+
+  .source {
+    padding: 0.58rem 0.85rem;
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    color: var(--text);
+  }
+
+  @media (max-width: 52rem) {
+    nav a:not(.source) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .site-header {
+      min-height: 4.5rem;
+    }
+
+    .source {
+      padding: 0.5rem 0.65rem;
+    }
+  }
+</style>

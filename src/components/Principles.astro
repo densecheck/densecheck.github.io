@@ -1,0 +1,140 @@
+---
+import Eyebrow from "./Eyebrow.astro";
+import SectionBlock from "./SectionBlock.astro";
+
+const principles = [
+  {
+    number: "01",
+    icon: "0…N",
+    title: "Exhaust a chosen prefix",
+    body: "For a limit <code>N</code>, test every generated value from zero through that limit. This may exhaust a small finite space, or only a prefix of a larger one.",
+  },
+  {
+    number: "02",
+    icon: "=",
+    title: "Replay by position",
+    body: "A failure at position <code>247</code> is the same case on the next run. Determinism is the default behavior of the sequence, not an extra replay mechanism.",
+  },
+  {
+    number: "03",
+    icon: "±",
+    title: "Use the search strategy that fits",
+    body: "Random generation can sample widely. Enumeration can cover an early region systematically. They are different ways of choosing examples for the same kind of property.",
+  },
+];
+---
+
+<SectionBlock labelledby="principles-title">
+  <div class="principles">
+    <div class="intro">
+      <Eyebrow>What follows</Eyebrow>
+      <h2 id="principles-title">A bounded, repeatable search.</h2>
+      <p>Enumerating a prefix changes how a value space is explored. It does not turn testing into a proof.</p>
+    </div>
+
+    <div class="list">
+      {principles.map((principle) => (
+        <article>
+          <span class="number">{principle.number}</span>
+          <div class="icon" aria-hidden="true">{principle.icon}</div>
+          <div>
+            <h3>{principle.title}</h3>
+            <p set:html={principle.body} />
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</SectionBlock>
+
+<style>
+  .principles {
+    display: grid;
+    grid-template-columns: minmax(18rem, 0.65fr) minmax(0, 1fr);
+    gap: clamp(4rem, 10vw, 9rem);
+  }
+
+  .intro h2 {
+    margin: 0;
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.052em;
+  }
+
+  .intro > p {
+    max-width: 30rem;
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  .list {
+    border-top: 1px solid var(--border);
+  }
+
+  article {
+    display: grid;
+    grid-template-columns: 2rem 3rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .number {
+    padding-top: 0.9rem;
+    color: #50515b;
+    font: 400 0.52rem/1 var(--mono);
+  }
+
+  .icon {
+    display: grid;
+    width: 3rem;
+    aspect-ratio: 1;
+    place-items: center;
+    background: #15161d;
+    border: 1px solid #2b2c35;
+    border-radius: 0.5rem;
+    color: #b16cee;
+    font: 400 1rem/1 var(--mono);
+  }
+
+  h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.95rem;
+  }
+
+  article p {
+    margin: 0;
+    color: #7d7f8a;
+    font-size: 0.75rem;
+    line-height: 1.65;
+  }
+
+  article p :global(code) {
+    color: #c8a5f2;
+    font: 400 0.88em/1 var(--mono);
+  }
+
+  @media (max-width: 52rem) {
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .principles {
+      gap: 3rem;
+    }
+
+    article {
+      grid-template-columns: 2.5rem 1fr;
+    }
+
+    .number {
+      display: none;
+    }
+  }
+</style>

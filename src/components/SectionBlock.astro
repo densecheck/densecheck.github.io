@@ -1,0 +1,25 @@
+---
+interface Props {
+  id?: string;
+  labelledby: string;
+}
+
+const { id, labelledby } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={labelledby}>
+  <slot />
+</section>
+
+<style>
+  .section {
+    padding-block: 8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 38rem) {
+    .section {
+      padding-block: 6rem;
+    }
+  }
+</style>

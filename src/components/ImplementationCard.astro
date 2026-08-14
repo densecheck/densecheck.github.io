@@ -30,3 +30,137 @@ const { language, status, tone, summary, features, code, href, linkLabel } = Ast
     {linkLabel} <span aria-hidden="true">↗</span>
   </a>
 </article>
+
+<style>
+  .implementation-card {
+    position: relative;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    overflow: hidden;
+    background: linear-gradient(145deg, #14151c, #0d0e13);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+
+  .implementation-card::before {
+    position: absolute;
+    top: -6rem;
+    right: -6rem;
+    width: 14rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    content: "";
+    filter: blur(3rem);
+    opacity: 0.1;
+  }
+
+  .implementation-card--blue::before {
+    background: var(--blue);
+  }
+
+  .implementation-card--orange::before {
+    background: var(--orange);
+  }
+
+  header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .language-icon {
+    display: grid;
+    width: 3rem;
+    aspect-ratio: 1;
+    place-items: center;
+    background: #161a25;
+    border: 1px solid #2e426e;
+    border-radius: 0.55rem;
+    color: #80aaff;
+    font: 500 0.72rem/1 var(--mono);
+  }
+
+  .implementation-card--orange .language-icon {
+    background: #211a13;
+    border-color: #5e4226;
+    color: var(--orange);
+  }
+
+  header p {
+    margin: 0 0 0.25rem;
+    color: #696b76;
+    font: 400 0.5rem/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .implementation-summary {
+    max-width: 34rem;
+    margin: 1.75rem 0 1.25rem;
+    color: #9d9fa9;
+    font-size: 0.83rem;
+    line-height: 1.7;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0.7rem;
+    background: rgb(255 255 255 / 1.5%);
+    border: 1px solid #23242c;
+    border-radius: 0.3rem;
+    color: #70727c;
+    font: 400 0.5rem/1.45 var(--mono);
+  }
+
+  li::before {
+    margin-right: 0.35rem;
+    color: var(--blue);
+    content: "▪";
+  }
+
+  .implementation-card--orange li::before {
+    color: var(--orange);
+  }
+
+  pre {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    overflow-x: auto;
+    background: #090a0e;
+    border: 1px solid #24252d;
+    border-radius: 0.45rem;
+    color: #9dc0ff;
+    font: 400 0.65rem/1.7 var(--mono);
+  }
+
+  .implementation-card--orange pre {
+    color: #e9b77c;
+  }
+
+  article > a {
+    display: inline-flex;
+    gap: 0.5rem;
+    color: #c8c9d0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-underline-offset: 0.25rem;
+  }
+
+  @media (max-width: 68rem) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+import ButtonLink from "./ButtonLink.astro";
+import Eyebrow from "./Eyebrow.astro";
+---
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="glow" aria-hidden="true"></div>
+  <Eyebrow align="center">From premise to implementation</Eyebrow>
+  <h2 id="closing-title">See how the idea is expressed in F#.</h2>
+  <p>The repository contains the current implementation and a worked recursive domain-model example. This site can grow with the terminology and the libraries.</p>
+  <div class="actions">
+    <ButtonLink href="https://github.com/sgoguen/DenseCheck" external>
+      Open the F# repository <span aria-hidden="true">↗</span>
+    </ButtonLink>
+  </div>
+</section>
+
+<style>
+  .closing {
+    position: relative;
+    display: flex;
+    min-height: 38rem;
+    padding-block: 8rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .closing::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgb(178 109 242 / 12%) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    content: "";
+    mask-image: radial-gradient(circle at center, black, transparent 64%);
+  }
+
+  .glow {
+    position: absolute;
+    width: 25rem;
+    aspect-ratio: 1;
+    background: rgb(101 48 159 / 15%);
+    border-radius: 50%;
+    filter: blur(5rem);
+  }
+
+  .closing > *:not(.glow) {
+    position: relative;
+  }
+
+  h2 {
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.052em;
+  }
+
+  .closing > p {
+    max-width: 36rem;
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 38rem) {
+    .closing {
+      min-height: 34rem;
+    }
+  }
+</style>

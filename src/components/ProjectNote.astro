@@ -1,0 +1,48 @@
+---
+import Eyebrow from "./Eyebrow.astro";
+---
+
+<aside class="project-note" aria-labelledby="rust-note-title">
+  <Eyebrow tone="orange">Also in progress</Eyebrow>
+  <h3 id="rust-note-title">An early Rust implementation</h3>
+  <p>
+    DenseCheckRS is exploring the same underlying idea in Rust. It is useful as a view into the mathematics, but it is not the focus of this introduction.
+  </p>
+  <a href="https://github.com/sgoguen/DenseCheckRS" target="_blank" rel="noreferrer">
+    View DenseCheckRS <span aria-hidden="true">↗</span>
+  </a>
+</aside>
+
+<style>
+  .project-note {
+    display: flex;
+    min-height: 100%;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    flex-direction: column;
+    justify-content: center;
+    background: rgb(255 255 255 / 1.5%);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    margin: 1rem 0 1.5rem;
+    color: #858792;
+    font-size: 0.76rem;
+    line-height: 1.7;
+  }
+
+  a {
+    color: #c8c9d0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-underline-offset: 0.25rem;
+  }
+</style>

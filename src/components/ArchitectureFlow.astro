@@ -49,3 +49,138 @@ const steps = [
     </>
   ))}
 </div>
+
+<style>
+  .architecture-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1fr) 3.5rem minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .flow-card {
+    display: flex;
+    min-height: 18.5rem;
+    padding: 1.5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(145deg, #15161d, #0f1015);
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 2%);
+  }
+
+  .flow-card--blue {
+    border-top-color: #2e60bf;
+  }
+
+  .flow-card--purple {
+    border-color: #4c276d;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%), 0 0 3rem rgb(108 48 166 / 7%);
+  }
+
+  .flow-card--green {
+    border-top-color: #21684e;
+  }
+
+  .flow-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .flow-card__head > span {
+    display: grid;
+    width: 2rem;
+    aspect-ratio: 1;
+    place-items: center;
+    background: #1c1d25;
+    border: 1px solid #31323c;
+    border-radius: 50%;
+    color: #686a75;
+    font: 500 0.5rem/1 var(--mono);
+  }
+
+  .flow-card__head p {
+    margin: 0;
+    font: 500 0.56rem/1 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .flow-card--blue .flow-card__head p {
+    color: var(--blue);
+  }
+
+  .flow-card--purple .flow-card__head p {
+    color: var(--purple);
+  }
+
+  .flow-card--green .flow-card__head p {
+    color: var(--green);
+  }
+
+  .flow-card h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+
+  .flow-card > div:nth-child(2) p {
+    margin: 0;
+    color: #838590;
+    font-size: 0.75rem;
+    line-height: 1.65;
+  }
+
+  .flow-card > code {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: #b9bac2;
+    font: 400 0.68rem/1 var(--mono);
+  }
+
+  .flow-connector {
+    display: flex;
+    align-items: center;
+    color: var(--blue);
+  }
+
+  .flow-connector i {
+    width: 100%;
+    border-top: 1px dashed currentColor;
+    opacity: 0.5;
+  }
+
+  .flow-connector span {
+    margin-left: -0.2rem;
+    font: 400 1rem/1 var(--mono);
+  }
+
+  .flow-connector--green {
+    color: var(--green);
+  }
+
+  @media (max-width: 52rem) {
+    .architecture-flow {
+      grid-template-columns: 1fr;
+    }
+
+    .flow-connector {
+      min-height: 3.5rem;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .flow-connector i {
+      width: 0;
+      height: 2.6rem;
+      border-top: 0;
+      border-left: 1px dashed currentColor;
+    }
+
+    .flow-connector span {
+      margin: -0.2rem 0 0;
+      transform: rotate(90deg);
+    }
+  }
+</style>

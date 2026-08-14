@@ -1,0 +1,41 @@
+---
+interface Props {
+  tone?: "purple" | "orange";
+  align?: "start" | "center";
+}
+
+const { tone = "purple", align = "start" } = Astro.props;
+---
+
+<p class:list={["eyebrow", `eyebrow--${tone}`, `eyebrow--${align}`]}>
+  <span aria-hidden="true"></span><slot />
+</p>
+
+<style>
+  .eyebrow {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    margin: 0 0 1.35rem;
+    font: 500 0.68rem/1.2 var(--mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow--purple {
+    color: var(--purple);
+  }
+
+  .eyebrow--orange {
+    color: var(--orange);
+  }
+
+  .eyebrow--center {
+    justify-content: center;
+  }
+
+  .eyebrow span {
+    width: 1.5rem;
+    border-top: 1px solid currentColor;
+  }
+</style>

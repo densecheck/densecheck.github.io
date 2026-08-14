@@ -1,0 +1,58 @@
+---
+import Brand from "./Brand.astro";
+---
+
+<footer class="site-footer">
+  <Brand />
+  <p>An exploration of enumerative property-based testing.</p>
+  <nav aria-label="Footer navigation">
+    <a href="https://github.com/sgoguen/DenseCheck" target="_blank" rel="noreferrer">F# library</a>
+    <a href="https://github.com/sgoguen/DenseCheckRS" target="_blank" rel="noreferrer">Rust work</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>
+
+<style>
+  .site-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2rem;
+    align-items: center;
+    min-height: 8rem;
+    border-top: 1px solid var(--border);
+    color: #656771;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.62rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    justify-self: end;
+  }
+
+  nav a {
+    color: #858792;
+    font-size: 0.62rem;
+    text-underline-offset: 0.2rem;
+  }
+
+  @media (max-width: 52rem) {
+    .site-footer {
+      grid-template-columns: 1fr auto;
+    }
+
+    p {
+      display: none;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    nav a:not(:last-child) {
+      display: none;
+    }
+  }
+</style>

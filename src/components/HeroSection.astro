@@ -1,0 +1,133 @@
+---
+import ButtonLink from "./ButtonLink.astro";
+import Eyebrow from "./Eyebrow.astro";
+import IndexExplorer from "./IndexExplorer.astro";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="copy">
+    <Eyebrow>An idea for property-based testing</Eyebrow>
+    <h1 id="hero-title">Property testing, <em>by enumeration.</em></h1>
+    <p class="lede">
+      Property-based testing usually generates random examples. DenseCheck explores another approach: derive a deterministic sequence from the structure of a type, then check every example up to a chosen point.
+    </p>
+    <div class="actions">
+      <ButtonLink href="#premise">Read the premise <span aria-hidden="true">↓</span></ButtonLink>
+      <ButtonLink href="https://github.com/sgoguen/DenseCheck" variant="quiet" external>
+        See the F# library <span aria-hidden="true">↗</span>
+      </ButtonLink>
+    </div>
+    <div class="note">
+      <span class="note__mark" aria-hidden="true">N</span>
+      <p><strong>A bounded claim.</strong> A finite prefix can be exhausted. An infinite value space cannot.</p>
+    </div>
+  </div>
+
+  <IndexExplorer />
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(31rem, 1.08fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: center;
+    min-height: calc(100vh - 5.5rem);
+    padding-block: 7rem 8rem;
+  }
+
+  h1 {
+    max-width: 10ch;
+    margin: 0;
+    font-size: clamp(3.7rem, 4vw, 6.7rem);
+    font-weight: 600;
+    line-height: 0.94;
+    letter-spacing: -0.067em;
+  }
+
+  h1 em {
+    color: transparent;
+    font-style: normal;
+    background: linear-gradient(110deg, #f3e9ff 5%, #b875ff 52%, #7c54f7 96%);
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  .lede {
+    max-width: 37rem;
+    margin: 2rem 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.75;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .note {
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+    max-width: 33rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .note__mark {
+    display: grid;
+    flex: 0 0 2rem;
+    width: 2rem;
+    aspect-ratio: 1;
+    place-items: center;
+    background: #20142e;
+    border: 1px solid #56327a;
+    border-radius: 0.4rem;
+    color: #c58bf8;
+    font-weight: 800;
+  }
+
+  .note p {
+    margin: 0;
+    color: var(--quiet);
+    font-size: 0.72rem;
+    line-height: 1.55;
+  }
+
+  .note strong {
+    display: block;
+    color: #bebfc7;
+    font-weight: 700;
+  }
+
+  @media (max-width: 68rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+
+    .copy {
+      max-width: 46rem;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      padding-block: 5rem 7rem;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .hero {
+      padding-top: 4rem;
+    }
+
+    h1 {
+      font-size: clamp(3.1rem, 12vw, 4.5rem);
+    }
+  }
+</style>

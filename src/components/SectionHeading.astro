@@ -1,0 +1,68 @@
+---
+import Eyebrow from "./Eyebrow.astro";
+
+interface Props {
+  eyebrow: string;
+  titleId: string;
+  compact?: boolean;
+}
+
+const { eyebrow, titleId, compact = false } = Astro.props;
+---
+
+<div class:list={["heading", { "heading--compact": compact }]}>
+  <div>
+    <Eyebrow>{eyebrow}</Eyebrow>
+    <h2 id={titleId}><slot name="title" /></h2>
+  </div>
+  <div class="description"><slot name="description" /></div>
+</div>
+
+<style>
+  .heading {
+    display: grid;
+    grid-template-columns: 1fr minmax(18rem, 0.55fr);
+    gap: 3rem;
+    align-items: end;
+    margin-bottom: 4rem;
+  }
+
+  .heading--compact {
+    margin-bottom: 3rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.052em;
+  }
+
+  .description {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  .description :global(p) {
+    margin: 0;
+  }
+
+  .description :global(code) {
+    color: #c8a5f2;
+    font: 400 0.88em/1 var(--mono);
+  }
+
+  @media (max-width: 52rem) {
+    .heading {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .heading {
+      gap: 1.5rem;
+    }
+  }
+</style>

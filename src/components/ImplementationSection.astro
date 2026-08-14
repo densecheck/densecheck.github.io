@@ -1,0 +1,44 @@
+---
+import ImplementationCard from "./ImplementationCard.astro";
+import ProjectNote from "./ProjectNote.astro";
+import SectionBlock from "./SectionBlock.astro";
+import SectionHeading from "./SectionHeading.astro";
+---
+
+<SectionBlock id="fsharp" labelledby="implementations-title">
+  <SectionHeading eyebrow="The current implementation" titleId="implementations-title" compact>
+    <Fragment slot="title">DenseCheck for F#.</Fragment>
+    <p slot="description">
+      The F# library is the most complete expression of the idea today. It uses reflection to inspect supported type shapes and construct a function from <code>bigint</code> positions to values.
+    </p>
+  </SectionHeading>
+
+  <div class="implementation-grid">
+    <ImplementationCard
+      language="F#"
+      status="Current focus"
+      tone="blue"
+      summary="Define a domain type, ask DenseCheck for its enumerator, and choose how much of the resulting sequence your property should check."
+      features={["Discriminated unions & records", "Lists, sets, maps & primitives", "Recursive domain models"]}
+      code={`let getRule = DenseCheck.getIndex<AccessRule> ()\n\nlet firstThirty =\n    [ for i in 0I .. 29I -> getRule i ]`}
+      href="https://github.com/sgoguen/DenseCheck"
+      linkLabel="Read the F# repository"
+    />
+
+    <ProjectNote />
+  </div>
+</SectionBlock>
+
+<style>
+  .implementation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.7fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 52rem) {
+    .implementation-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
