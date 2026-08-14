@@ -1,6 +1,7 @@
 {
   "version": "5",
   "specifiers": {
+    "npm:astro@*": "7.2.1_@emnapi+core@1.11.1_@emnapi+runtime@1.11.1",
     "npm:astro@^7.1.6": "7.2.1_@emnapi+core@1.11.1_@emnapi+runtime@1.11.1"
   },
   "npm": {

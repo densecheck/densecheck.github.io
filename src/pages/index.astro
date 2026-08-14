@@ -1,26 +1,151 @@
 ---
+import ArchitectureFlow from "../components/ArchitectureFlow.astro";
+import ImplementationCard from "../components/ImplementationCard.astro";
+import IndexExplorer from "../components/IndexExplorer.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="DenseCheck"
-  description="The home of the DenseCheck project."
+  title="DenseCheck — Enumerative property-based testing"
+  description="DenseCheck explores a deterministic, enumerative approach to property-based testing: derive an ordered sequence of values from a type and check a finite prefix."
 >
-  <main>
-    <p class="label">DenseCheck</p>
-    <h1>A new project is taking shape.</h1>
+  <div class="page-shell" id="top">
+    <SiteHeader />
 
-<!-- Link to the overview.svg file -->
-    <img src="/overview.svg" alt="Overview of DenseCheck" class="overview" />
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <p class="eyebrow"><span></span> An idea for property-based testing</p>
+          <h1 id="hero-title">Property testing, <em>by enumeration.</em></h1>
+          <p class="hero__lede">
+            Property-based testing usually generates random examples. DenseCheck explores another approach: derive a deterministic sequence from the structure of a type, then check every example up to a chosen point.
+          </p>
+          <div class="hero__actions">
+            <a class="button button--primary" href="#premise">Read the premise <span aria-hidden="true">↓</span></a>
+            <a class="button button--quiet" href="https://github.com/sgoguen/DenseCheck" target="_blank" rel="noreferrer">
+              See the F# library <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="hero__note">
+            <span class="hero__note-mark" aria-hidden="true">N</span>
+            <p><strong>A bounded claim.</strong> A finite prefix can be exhausted. An infinite value space cannot.</p>
+          </div>
+        </div>
 
-    <p class="intro">
-      This site will be the home for DenseCheck. More details are coming soon.
-    </p>
-    <a href="https://github.com/densecheck/densecheck.github.io">View on GitHub <span>↗</span></a>
-  </main>
+        <IndexExplorer />
+      </section>
 
-  <footer>
-    <p>Built with Astro and Deno.</p>
-  </footer>
+      <section class="contrast" aria-label="Two property-based testing strategies compared">
+        <div>
+          <span class="contrast__symbol contrast__symbol--random" aria-hidden="true">⌁</span>
+          <p><small>Random property-based testing</small> Draw a sample of generated examples</p>
+        </div>
+        <span class="contrast__divider" aria-hidden="true">two strategies</span>
+        <div>
+          <span class="contrast__symbol contrast__symbol--dense" aria-hidden="true">0…N</span>
+          <p><small>Enumerative property-based testing</small> Check a deterministic prefix in order</p>
+        </div>
+      </section>
+
+      <section class="section-block process" id="premise" aria-labelledby="process-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> The premise</p>
+            <h2 id="process-title">Turn a type into an ordered sequence of examples.</h2>
+          </div>
+          <p>
+            Natural numbers are the bookkeeping, not the point. Each number selects one value. A test checks positions <code>0</code> through <code>N</code>, and the same position always selects the same value.
+          </p>
+        </div>
+
+        <ArchitectureFlow />
+      </section>
+
+      <section class="section-block principles" aria-labelledby="principles-title">
+        <div class="principles__intro">
+          <p class="eyebrow"><span></span> What follows</p>
+          <h2 id="principles-title">A bounded, repeatable search.</h2>
+          <p>
+            Enumerating a prefix changes how a value space is explored. It does not turn testing into a proof.
+          </p>
+        </div>
+
+        <div class="principle-grid">
+          <article>
+            <span class="principle-number">01</span>
+            <div class="principle-icon" aria-hidden="true">0…N</div>
+            <div><h3>Exhaust a chosen prefix</h3><p>For a limit <code>N</code>, test every generated value from zero through that limit. This may exhaust a small finite space, or only a prefix of a larger one.</p></div>
+          </article>
+          <article>
+            <span class="principle-number">02</span>
+            <div class="principle-icon" aria-hidden="true">=</div>
+            <div><h3>Replay by position</h3><p>A failure at position <code>247</code> is the same case on the next run. Determinism is the default behavior of the sequence, not an extra replay mechanism.</p></div>
+          </article>
+          <article>
+            <span class="principle-number">03</span>
+            <div class="principle-icon" aria-hidden="true">±</div>
+            <div><h3>Use the search strategy that fits</h3><p>Random generation can sample widely. Enumeration can cover an early region systematically. They are different ways of choosing examples for the same kind of property.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block implementations" id="fsharp" aria-labelledby="implementations-title">
+        <div class="section-heading section-heading--implementations">
+          <div>
+            <p class="eyebrow"><span></span> The current implementation</p>
+            <h2 id="implementations-title">DenseCheck for F#.</h2>
+          </div>
+          <p>
+            The F# library is the most complete expression of the idea today. It uses reflection to inspect supported type shapes and construct a function from <code>bigint</code> positions to values.
+          </p>
+        </div>
+
+        <div class="implementation-grid implementation-grid--focused">
+          <ImplementationCard
+            language="F#"
+            status="Current focus"
+            tone="blue"
+            summary="Define a domain type, ask DenseCheck for its enumerator, and choose how much of the resulting sequence your property should check."
+            features={["Discriminated unions & records", "Lists, sets, maps & primitives", "Recursive domain models"]}
+            code={`let getRule = DenseCheck.getIndex<AccessRule> ()\n\nlet firstThirty =\n    [ for i in 0I .. 29I -> getRule i ]`}
+            href="https://github.com/sgoguen/DenseCheck"
+            linkLabel="Read the F# repository"
+          />
+
+          <aside class="project-note" aria-labelledby="rust-note-title">
+            <p class="eyebrow"><span></span> Also in progress</p>
+            <h3 id="rust-note-title">An early Rust implementation</h3>
+            <p>
+              DenseCheckRS is exploring the same underlying idea in Rust. It is useful as a view into the mathematics, but it is not the focus of this introduction.
+            </p>
+            <a href="https://github.com/sgoguen/DenseCheckRS" target="_blank" rel="noreferrer">View DenseCheckRS <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="closing__glow" aria-hidden="true"></div>
+        <p class="eyebrow"><span></span> From premise to implementation</p>
+        <h2 id="closing-title">See how the idea is expressed in F#.</h2>
+        <p>The repository contains the current implementation and a worked recursive domain-model example. This site can grow with the terminology and the libraries.</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="https://github.com/sgoguen/DenseCheck" target="_blank" rel="noreferrer">Open the F# repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="#top" aria-label="DenseCheck home">
+        <span class="brand__mark" aria-hidden="true">D<span>C</span></span>
+        <span>DenseCheck</span>
+      </a>
+      <p>An exploration of enumerative property-based testing.</p>
+      <nav aria-label="Footer navigation">
+        <a href="https://github.com/sgoguen/DenseCheck" target="_blank" rel="noreferrer">F# library</a>
+        <a href="https://github.com/sgoguen/DenseCheckRS" target="_blank" rel="noreferrer">Rust work</a>
+        <a href="#top">Back to top ↑</a>
+      </nav>
+    </footer>
+  </div>
 </BaseLayout>
-

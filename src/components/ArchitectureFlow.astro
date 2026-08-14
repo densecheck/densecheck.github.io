@@ -1,0 +1,51 @@
+---
+const steps = [
+  {
+    number: "01",
+    tone: "blue",
+    eyebrow: "Model",
+    title: "Define a supported type",
+    copy: "The values of a domain type are the examples you want to use when checking a property.",
+    code: "type AccessRule = …",
+  },
+  {
+    number: "02",
+    tone: "purple",
+    eyebrow: "Derive",
+    title: "Construct an enumerator",
+    copy: "DenseCheck follows the type’s cases, fields, collections, and recursive branches to build an ordered sequence.",
+    code: "getIndex<'T>() : bigint → 'T",
+  },
+  {
+    number: "03",
+    tone: "green",
+    eyebrow: "Check",
+    title: "Choose a finite prefix",
+    copy: "Run the property against every generated value from zero through a limit you choose.",
+    code: "0I .. 999I",
+  },
+];
+---
+
+<div class="architecture-flow">
+  {steps.map((step, index) => (
+    <>
+      <article class={`flow-card flow-card--${step.tone}`}>
+        <div class="flow-card__head">
+          <span>{step.number}</span>
+          <p>{step.eyebrow}</p>
+        </div>
+        <div>
+          <h3>{step.title}</h3>
+          <p>{step.copy}</p>
+        </div>
+        <code>{step.code}</code>
+      </article>
+      {index < steps.length - 1 && (
+        <div class={`flow-connector flow-connector--${index === 0 ? "blue" : "green"}`} aria-hidden="true">
+          <i></i><span>›</span>
+        </div>
+      )}
+    </>
+  ))}
+</div>

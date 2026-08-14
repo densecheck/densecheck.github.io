@@ -1,0 +1,32 @@
+---
+interface Props {
+  language: string;
+  status: string;
+  tone: "blue" | "orange";
+  summary: string;
+  features: string[];
+  code: string;
+  href: string;
+  linkLabel: string;
+}
+
+const { language, status, tone, summary, features, code, href, linkLabel } = Astro.props;
+---
+
+<article class={`implementation-card implementation-card--${tone}`}>
+  <header>
+    <div class="language-icon" aria-hidden="true">{language === "F#" ? "F#" : "Rs"}</div>
+    <div>
+      <p>{status}</p>
+      <h3>{language}</h3>
+    </div>
+  </header>
+  <p class="implementation-summary">{summary}</p>
+  <ul>
+    {features.map((feature) => <li>{feature}</li>)}
+  </ul>
+  <pre><code>{code}</code></pre>
+  <a href={href} target="_blank" rel="noreferrer">
+    {linkLabel} <span aria-hidden="true">↗</span>
+  </a>
+</article>

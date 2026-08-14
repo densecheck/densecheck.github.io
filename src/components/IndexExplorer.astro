@@ -1,0 +1,94 @@
+---
+const examples = [
+  { index: "0", label: "0I", value: "HasRole Admin", shape: "leaf" },
+  {
+    index: "1",
+    label: "1I",
+    value: "And(HasRole Admin, HasRole Admin)",
+    shape: "branch",
+  },
+  {
+    index: "2",
+    label: "2I",
+    value: "Or(HasRole Admin, HasRole Admin)",
+    shape: "branch",
+  },
+  { index: "3", label: "3I", value: "Not(HasRole Admin)", shape: "unary" },
+];
+---
+
+<div class="index-explorer" data-index-explorer>
+  <div class="explorer__topbar">
+    <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p>AccessRule sequence</p>
+    <span class="explorer__status"><i></i> repeatable</span>
+  </div>
+
+  <div class="explorer__body">
+    <section class="index-column" aria-labelledby="index-column-title">
+      <p class="explorer__label" id="index-column-title">Position</p>
+      <div class="index-options" role="group" aria-label="Example positions in the sequence">
+        {examples.map((example, position) => (
+          <button
+            type="button"
+            class:list={["index-option", { "is-active": position === 0 }]}
+            data-index={example.index}
+            data-value={example.value}
+            data-shape={example.shape}
+            aria-pressed={position === 0 ? "true" : "false"}
+          >
+            <span>{String(position + 1).padStart(2, "0")}</span>
+            <code>{example.label}</code>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <div class="transform-column" aria-hidden="true">
+      <div class="transform-orbit"><span>ƒ</span></div>
+      <p>derive</p>
+      <i></i>
+    </div>
+
+    <section class="value-column" aria-labelledby="value-column-title" aria-live="polite">
+      <div class="value-heading">
+        <p class="explorer__label" id="value-column-title">Generated example</p>
+        <span>AccessRule</span>
+      </div>
+      <div class="value-tree" data-value-tree data-shape="leaf">
+        <div class="tree-line"><span class="tree-caret">›</span><code data-value>HasRole Admin</code></div>
+        <div class="tree-meta"><span>position</span><code data-output-index>0I</code></div>
+        <div class="tree-meta"><span>next run</span><strong>same value</strong></div>
+      </div>
+      <p class="explorer__hint">Choose a position to inspect its value.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+  const explorer = document.querySelector("[data-index-explorer]");
+
+  if (explorer instanceof HTMLElement) {
+    const buttons = explorer.querySelectorAll("[data-index]");
+    const value = explorer.querySelector("[data-value]");
+    const outputIndex = explorer.querySelector("[data-output-index]");
+    const tree = explorer.querySelector("[data-value-tree]");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!(button instanceof HTMLButtonElement)) return;
+
+        buttons.forEach((item) => {
+          item.classList.remove("is-active");
+          item.setAttribute("aria-pressed", "false");
+        });
+
+        button.classList.add("is-active");
+        button.setAttribute("aria-pressed", "true");
+        if (value) value.textContent = button.dataset.value ?? "";
+        if (outputIndex) outputIndex.textContent = `${button.dataset.index}I`;
+        if (tree instanceof HTMLElement) tree.dataset.shape = button.dataset.shape ?? "leaf";
+      });
+    });
+  }
+</script>
