@@ -1,0 +1,17 @@
+{
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "dev": {
+      "description": "Start the local Astro development server",
+      "command": "astro dev"
+    },
+    "build": {
+      "description": "Build the static site into dist/",
+      "command": "astro build"
+    },
+    "preview": {
+      "description": "Preview the production build locally",
+      "command": "astro preview"
+    }
+  }
+}

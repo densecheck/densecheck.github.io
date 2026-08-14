@@ -1,0 +1,13 @@
+# Build output
+dist/
+
+# Installed npm packages managed by Deno
+node_modules/
+
+# Local tooling and environment files
+.astro/
+.DS_Store
+.env
+.env.*
+!.env.example
+
