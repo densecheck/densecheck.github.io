@@ -1,0 +1,21 @@
+---
+title: F# Examples
+description: Using DenseCheck to explore recursive domain models in F#.
+---
+
+import { Code } from '@astrojs/starlight/components';
+
+export const exampleCode = `let getRule = DenseCheck.getIndex<AccessRule> ()
+let smallExample = getRule 3I`;
+export const fileName = 'example.js';
+export const highlights = ['file', 'CMS'];
+
+# Using DenseCheck in F#
+
+<Code code={exampleCode} lang="fsharp" title={fileName} mark={highlights} />
+
+Welcome to my project!
+export const exampleCode = `console.log('This could come from a file or CMS!');`;
+
+
+<Code code={exampleCode} lang="js" title={fileName} mark={highlights} />

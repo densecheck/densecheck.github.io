@@ -1,0 +1,195 @@
+---
+title: DenseCheck
+description: Explore a deterministic, enumerative approach to property-based testing by deriving an ordered sequence of values from a type.
+# template: splash
+hero:
+  title: Property testing, <em>by enumeration.</em>
+  tagline: Turn the structure of a type into a deterministic sequence, then check every example up to a point you choose.
+  actions:
+    - text: Understand the premise
+      link: "#the-premise"
+      variant: primary
+    - text: Explore the F# library
+      link: https://github.com/sgoguen/DenseCheck
+      variant: secondary
+      icon: external
+sidebar:
+  hidden: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import {
+  Aside,
+  Card,
+  CardGrid,
+  LinkButton,
+  LinkCard,
+  Steps,
+} from '@astrojs/starlight/components';
+
+<Aside type="caution" title="A bounded claim">
+  A finite prefix can be exhausted. An infinite value space cannot. DenseCheck
+  makes a bounded search systematic and repeatable; it does not turn testing
+  into a proof.
+</Aside>
+
+## Choose how examples are selected
+
+Property-based testing needs a strategy for choosing examples. Random generation
+and enumeration offer two complementary strategies.
+
+<CardGrid>
+  <Card title="Random property-based testing">
+    Draw a sample of generated examples. A seed identifies a particular run,
+    and repeated runs can sample different regions of the value space.
+  </Card>
+
+  <Card title="Enumerative property-based testing">
+    Check every example from position `0` through a chosen limit `N`. A position
+    identifies a particular value, so the same failure is easy to replay.
+  </Card>
+</CardGrid>
+
+Random generation can sample widely. Enumeration can cover an early region
+systematically. A test suite can use either strategy—or both—depending on the
+domain and the property under test.
+
+## The premise
+
+Natural numbers are the bookkeeping, not the point. Each number selects one
+value from an ordered sequence, and the same position always selects the same
+value.
+
+<Steps>
+
+1. **Define a supported type**
+
+   The values of a domain type become the examples used to check a property.
+
+   ```fsharp
+   type Role =
+       | Admin
+       | Editor
+       | Viewer
+
+   type AccessRule =
+       | HasRole of Role
+       | And of AccessRule * AccessRule
+       | Or of AccessRule * AccessRule
+       | Not of AccessRule
+   ```
+
+2. **Construct an enumerator**
+
+   DenseCheck follows the type's cases, fields, collections, and recursive
+   branches to construct an ordered sequence.
+
+   ```fsharp
+   let getRule : bigint -> AccessRule =
+       DenseCheck.getIndex<AccessRule> ()
+   ```
+
+3. **Choose a finite prefix**
+
+   Run the property against every value from zero through a limit you choose.
+
+   ```fsharp
+   let firstThirty =
+       [ for i in 0I .. 29I -> getRule i ]
+   ```
+
+</Steps>
+
+## One sequence, stable positions
+
+For the `AccessRule` model above, the beginning of the sequence looks like this:
+
+| Position | Generated value |
+| ---: | --- |
+| `0I` | `HasRole Admin` |
+| `1I` | `And(HasRole Admin, HasRole Admin)` |
+| `2I` | `Or(HasRole Admin, HasRole Admin)` |
+| `3I` | `Not(HasRole Admin)` |
+
+If a property fails at position `247I`, that position selects the same value on
+the next run. Determinism belongs to the sequence itself; it is not an additional
+replay mechanism.
+
+For a small finite type, a prefix may cover the entire value space. For a
+recursive or infinite type, it covers only an early region. Larger positions
+naturally select deeper combinations.
+
+## What enumerative testing gives you
+
+<CardGrid stagger>
+  <Card title="Exhaust a chosen prefix">
+    For a limit `N`, test every generated value from zero through that limit.
+    There are no gaps inside the selected prefix.
+  </Card>
+
+  <Card title="Replay by position">
+    Record the position of a failure and reconstruct the same example later.
+    No separate seed or shrink trace is needed to identify that value.
+  </Card>
+
+  <Card title="Scale structural complexity">
+    Start with simple values near the beginning of the sequence, then use larger
+    positions to explore deeper recursive combinations.
+  </Card>
+
+  <Card title="Compose with other strategies">
+    Enumeration does not have to replace random generation. Use the search
+    strategy that best fits each domain and property.
+  </Card>
+</CardGrid>
+
+## DenseCheck for F#
+
+The F# implementation is currently the most complete expression of the idea.
+It uses reflection to inspect supported type shapes and construct a function
+from `bigint` positions to values.
+
+Supported shapes include:
+
+- discriminated unions and records;
+- primitive values;
+- lists, sets, and maps;
+- recursive domain models.
+
+```fsharp
+let getRule = DenseCheck.getIndex<AccessRule> ()
+
+let smallExample = getRule 3I
+let deepExample = getRule 123987123I
+```
+
+<LinkButton
+  href="https://github.com/sgoguen/DenseCheck"
+  icon="external"
+  target="_blank"
+  rel="noreferrer"
+>
+  Read the F# repository
+</LinkButton>
+
+## Implementations
+
+<CardGrid>
+  <LinkCard
+    title="DenseCheck"
+    description="The primary F# implementation and worked recursive domain-model examples."
+    href="https://github.com/sgoguen/DenseCheck"
+    target="_blank"
+    rel="noreferrer"
+  />
+
+  <LinkCard
+    title="DenseCheckRS"
+    description="An early Rust implementation exploring natural-number pairing, recursive choices, and Denumerable traits."
+    href="https://github.com/sgoguen/DenseCheckRS"
+    target="_blank"
+    rel="noreferrer"
+  />
+</CardGrid>
