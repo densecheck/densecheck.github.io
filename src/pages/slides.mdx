@@ -1,0 +1,95 @@
+---
+layout: ../layouts/SlideLayout.astro
+title: DenseCheck — Property Testing by Enumeration
+description: A short introduction to deterministic, enumerative property-based testing with DenseCheck.
+authors:
+  - DenseCheck
+---
+
+<section>
+
+<p className="eyebrow">DenseCheck</p>
+
+# Property testing, <span className="accent">by enumeration.</span>
+
+Turn the structure of a type into a deterministic sequence of test values.
+
+<small className="muted">Use the arrow keys or swipe to navigate. Press S to open the notes in another window.</small>
+
+<aside className="notes">
+  DenseCheck explores property-based testing through stable positions instead of random seeds.
+</aside>
+
+</section>
+
+<section>
+
+## One type. One ordered sequence.
+
+```fsharp
+type Role =
+    | Admin
+    | Editor
+    | Viewer
+
+let getRole = DenseCheck.getIndex<Role> ()
+```
+
+Every natural-number position selects the same value on every run.
+
+</section>
+
+<section>
+
+<section>
+
+## A prefix you can exhaust
+
+Choose a bound `N`, then check every position from `0` through `N`.
+
+<p className="fragment"><span className="position">0I</span> → <code>Admin</code></p>
+<p className="fragment"><span className="position">1I</span> → <code>Editor</code></p>
+<p className="fragment"><span className="position">2I</span> → <code>Viewer</code></p>
+
+<small className="muted">Press down for the consequence.</small>
+
+</section>
+
+<section>
+
+## Failures have an address
+
+If a property fails at position `247I`, record that position.
+
+```fsharp
+let failingValue = getValue 247I
+```
+
+No seed or shrink trace is needed to reconstruct that value.
+
+</section>
+
+</section>
+
+<section>
+
+## What enumeration adds
+
+- **No gaps** inside the chosen prefix
+- **Stable replay** by position
+- **Increasing structure** at larger positions
+- **A complement** to random generation
+
+<p className="fragment accent">Systematic within the bound. Honest about the bound.</p>
+
+</section>
+
+<section>
+
+## Start exploring
+
+[Read the DenseCheck documentation](/)
+
+[View the F# implementation](https://github.com/sgoguen/DenseCheck)
+
+</section>

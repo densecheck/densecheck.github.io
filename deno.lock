@@ -2,10 +2,21 @@
   "version": "5",
   "specifiers": {
     "npm:@astrojs/starlight@~0.41.7": "0.41.7_astro@7.2.1__@astrojs+markdown-remark@7.2.2",
+    "npm:arktype@^2.2.3": "2.2.3",
     "npm:astro@*": "7.2.1_@astrojs+markdown-remark@7.2.2",
-    "npm:astro@^7.1.6": "7.2.1_@astrojs+markdown-remark@7.2.2"
+    "npm:astro@^7.1.6": "7.2.1_@astrojs+markdown-remark@7.2.2",
+    "npm:reveal.js@^6.0.1": "6.0.1"
   },
   "npm": {
+    "@ark/schema@0.56.2": {
+      "integrity": "sha512-Qx4D2JFbBWpntiHZaTv7bGG4H/M2rigiknezKg/WVyDSaLdE4YCcWAOoFB7pjjDqHbbV2OqRfntm1nnXvwMexg==",
+      "dependencies": [
+        "@ark/util"
+      ]
+    },
+    "@ark/util@0.56.2": {
+      "integrity": "sha512-9kU2sUE38FZEGG7l3hamYMBieLYEJh2L1mrYD2eXpT+78EnQSV1bhjxJhnxGBMSTbtwpBSDNSK+K60WvaI/DTQ=="
+    },
     "@astrojs/compiler-binding-darwin-arm64@0.3.2": {
       "integrity": "sha512-MM8tn8CSimcfytaOla4b6acN8mKWiL/rlAA1fpT3/Wl7dNGSE4y8FjTN/zJVNnb63CsLWG5zZwCt01TXtDKh9g==",
       "os": ["darwin"],
@@ -958,6 +969,20 @@
     },
     "aria-query@5.3.2": {
       "integrity": "sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw=="
+    },
+    "arkregex@0.0.8": {
+      "integrity": "sha512-PJcx6G1kQTgLKPUbeYlYecDRaKq15AMSGVajlKFYWlPeJRQL+j3dKE6tyMs40HZ99djS1l9Vhl3ezAHy9JBIqQ==",
+      "dependencies": [
+        "@ark/util"
+      ]
+    },
+    "arktype@2.2.3": {
+      "integrity": "sha512-7W+0RLTUNJiBFIIZXwOQxSR8Z273IAd6IvqBeG9+gHnQKFsIx2C0iOtGTmMrPnlX4qLXyc5+ll7A0BIj9WrbTg==",
+      "dependencies": [
+        "@ark/schema",
+        "@ark/util",
+        "arkregex"
+      ]
     },
     "array-iterate@2.0.1": {
       "integrity": "sha512-I1jXZMjAgCMmxT4qxXfPXa6SthSoE8h6gkSI9BGGNv8mP8G/v0blc+qFnZu6K42vTOiuME596QaLO0TP3Lk0xg=="
@@ -2714,6 +2739,9 @@
         "unified"
       ]
     },
+    "reveal.js@6.0.1": {
+      "integrity": "sha512-9eacArNIgqO2HGWOK+93gJNn+gvdGDVbSq+i2u3Ja9kjiHps0XNLpgYTZTYjKRH91uXy3clGimeGiw4umHG/tg=="
+    },
     "rolldown@1.2.4": {
       "integrity": "sha512-rSr7irW0K7QRWzjdJXqZowkcRdDtjRduh43rBltnVKd0VFq839l1lJoDvGJb6gl7+4rTTCrPWu+YfujUL8Ug7w==",
       "dependencies": [
@@ -3089,7 +3117,9 @@
     "packageJson": {
       "dependencies": [
         "npm:@astrojs/starlight@~0.41.7",
-        "npm:astro@^7.1.6"
+        "npm:arktype@^2.2.3",
+        "npm:astro@^7.1.6",
+        "npm:reveal.js@^6.0.1"
       ]
     }
   }

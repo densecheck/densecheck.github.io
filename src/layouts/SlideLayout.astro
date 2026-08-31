@@ -1,0 +1,102 @@
+---
+import Layout from "./BaseLayout.astro";
+import "reveal.js/reveal.css";
+import "reveal.js/theme/black.css";
+import "reveal.js/plugin/highlight/monokai.css";
+
+interface SlideFrontmatter {
+  title: string;
+  authors?: string[];
+  description?: string;
+}
+
+export interface Props extends Partial<SlideFrontmatter> {
+  frontmatter?: SlideFrontmatter;
+}
+
+const metadata = Astro.props.frontmatter ?? Astro.props;
+const {
+  title = "Untitled presentation",
+  authors = [],
+  description = `${title} — a DenseCheck presentation.`,
+} = metadata;
+---
+
+<Layout {title} {description}>
+  <Fragment slot="head">
+    {authors.map((author) => <meta name="author" content={author} />)}
+  </Fragment>
+
+  <div class="reveal">
+    <div class="slides"><slot /></div>
+  </div>
+</Layout>
+
+<script>
+  import Reveal from "reveal.js";
+  import Highlight from "reveal.js/plugin/highlight";
+  import Notes from "reveal.js/plugin/notes";
+
+  const revealElement = document.querySelector<HTMLElement>(".reveal");
+
+  if (revealElement) {
+    const deck = new Reveal(revealElement, {
+      hash: true,
+      plugins: [Highlight, Notes],
+      transition: "slide",
+    });
+
+    deck.initialize();
+  }
+</script>
+
+<style is:global>
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .reveal {
+    height: 100vh;
+  }
+
+  .reveal h1,
+  .reveal h2,
+  .reveal h3 {
+    letter-spacing: -0.035em;
+    text-transform: none;
+  }
+
+  .reveal h1 {
+    font-size: 2.6em;
+  }
+
+  .reveal code {
+    font-family: var(--mono);
+  }
+
+  .reveal .accent {
+    color: var(--green);
+  }
+
+  .reveal .eyebrow {
+    color: var(--blue);
+    font-family: var(--mono);
+    font-size: 0.42em;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .reveal .muted {
+    color: var(--muted);
+  }
+
+  .reveal .position {
+    display: inline-block;
+    min-width: 5ch;
+    color: var(--purple);
+    font-family: var(--mono);
+  }
+</style>

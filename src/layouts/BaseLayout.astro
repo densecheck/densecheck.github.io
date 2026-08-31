@@ -30,6 +30,7 @@ const socialImageURL = new URL("/og.png", Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={socialImageURL} />
     <link rel="canonical" href={canonicalURL} />
+    <slot name="head" />
     <title>{title}</title>
   </head>
   <body>
