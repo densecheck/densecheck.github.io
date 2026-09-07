@@ -1,0 +1,493 @@
+
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Eyebrow from "../../components/Eyebrow.astro";
+---
+
+<BaseLayout
+  title="Every λ Program — DenseCheck"
+  description="A bijection between the natural numbers and closed lambda calculus terms, explored via infinite scroll."
+>
+  <div class="page">
+    <header class="page-header">
+      <div class="page-header__title">
+        <Eyebrow>Bijection · ℕ ⇄ Λ</Eyebrow>
+        <h1>Every λ Program</h1>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="https://github.com/densecheck/densecheck.github.io">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="jump-bar">
+        <label for="jumpInput">Jump to n</label>
+        <input id="jumpInput" type="text" inputmode="numeric" placeholder="e.g. 1000000" />
+        <button id="jumpButton" type="button">Go</button>
+        <button id="resetButton" type="button" class="secondary">Reset to 0</button>
+    </div>
+
+    <div class="table-head">
+        <table>
+            <thead>
+                <tr>
+                    <th>n</th>
+                    <th>λ-term</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+
+    <div class="container" id="container">
+        <div id="scrollSpacer"></div>
+        <div id="virtualContent">
+            <table class="virtual-table">
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="page-footer" id="pageFooter">
+        Scroll to explore all possible lambda terms
+    </footer>
+  </div>
+
+    <script>
+        // @ts-nocheck
+        // Term type definitions and constructors
+        const Term = {
+            IDX: (i) => ({ type: 'IDX', index: i }),
+            ABS: (t) => ({ type: 'ABS', body: t }),
+            APP: (f, a) => ({ type: 'APP', func: f, arg: a })
+        };
+
+        // BigInt square root implementation
+        const sqrt = (z) => {
+            if (z < 0n) throw new Error("Cannot compute sqrt of negative");
+            if (z === 0n) return 0n;
+            let x = z;
+            let y = (x + z/x) >> 1n;
+            while (y < x) {
+                x = y;
+                y = (x + z/x) >> 1n;
+            }
+            return x;
+        };
+
+        // Rosenberg-Strong pairing functions
+        const unpair = (z) => {
+            const m = sqrt(z);
+            const m2 = m * m;
+            if (z - m2 < m) {
+                return [z - m2, m];
+            } else {
+                return [m, m2 + 2n * m - z];
+            }
+        };
+
+        // Convert bigint to lambda term
+        const intToTerm = (n) => {
+            const termFromIntRec = (maxIndex, n) => {
+                if (n < 0n) throw new Error("Negative integer");
+                if (n <= maxIndex) return Term.IDX(Number(n));
+                
+                const n2 = n - (maxIndex + 1n);
+                const opt = n2 % 2n;
+                const n3 = n2 / 2n;
+                
+                if (opt === 0n) {
+                    return Term.ABS(termFromIntRec(maxIndex + 1n, n3));
+                } else {
+                    const [x, y] = unpair(n3);
+                    return Term.APP(
+                        termFromIntRec(maxIndex, x),
+                        termFromIntRec(maxIndex, y)
+                    );
+                }
+            };
+            
+            return termFromIntRec(-1n, n);
+        };
+
+        function intToVarName(i) {
+            return String.fromCharCode(97 + i);
+        }
+
+        // Pretty print lambda terms as syntax-highlighted HTML
+        function termToString(term) {
+
+            return termToStringRec(term, 0);
+
+            function termToStringRec(term, bound) {
+                switch (term.type) {
+                    case 'IDX':
+                        return `<span class="var">${intToVarName(term.index)}</span>`;
+                    case 'ABS':
+                        return `<span class="paren">(</span><span class="lam">λ</span><span class="var">${intToVarName(bound)}</span><span class="paren">.</span>${termToStringRec(term.body, bound + 1)}<span class="paren">)</span>`;
+                    case 'APP':
+                        return `<span class="paren">(</span>${termToStringRec(term.func, bound)}${termToStringRec(term.arg, bound)}<span class="paren">)</span>`;
+                }
+            }
+        };
+
+        // Virtual scrolling implementation.
+        // `floor` is the smallest visible row; scrolling up can never go below it.
+        // The spacer grows as the user scrolls down, and periodically "recompacts"
+        // (moves floor up to the current row and shrinks back down) so its pixel
+        // height never approaches the browser's max element-height limit.
+        const ROW_HEIGHT = 40;
+        const BUFFER_SIZE = 50;
+        const INITIAL_SPACER_ROWS = 5000;
+        const GROWTH_CHUNK_ROWS = 5000;
+        const MAX_SPACER_ROWS = 200000;
+        const GROWTH_MARGIN_PX = ROW_HEIGHT * 20;
+
+        let floor = 0n;
+        let startIndex = 0n;
+        let spacerRows = INITIAL_SPACER_ROWS;
+
+        const container = document.getElementById('container');
+        const scrollSpacer = document.getElementById('scrollSpacer');
+        const virtualContent = document.getElementById('virtualContent');
+        const tableBody = document.getElementById('tableBody');
+
+        function setSpacerRows(rows) {
+            spacerRows = rows;
+            scrollSpacer.style.height = `${rows * ROW_HEIGHT}px`;
+        }
+
+        function createRow(index) {
+            try {
+                const term = intToTerm(index);
+                const termStr = termToString(term);
+                return `
+                    <tr>
+                        <td>${index}</td>
+                        <td>${termStr}</td>
+                    </tr>
+                `;
+            } catch (e) {
+                return `
+                    <tr>
+                        <td>${index}</td>
+                        <td>Invalid term</td>
+                    </tr>
+                `;
+            }
+        }
+
+        const pageFooter = document.getElementById('pageFooter');
+
+        function updateContent() {
+            const rows = [];
+            for (let i = 0; i < BUFFER_SIZE; i++) {
+                const index = startIndex + BigInt(i);
+                rows.push(createRow(index));
+            }
+            tableBody.innerHTML = rows.join('');
+            const rowOffset = Number(startIndex - floor);
+            virtualContent.style.transform = `translateY(${rowOffset * ROW_HEIGHT}px)`;
+
+            const lastIndex = startIndex + BigInt(BUFFER_SIZE - 1);
+            pageFooter.textContent = `Showing terms n = ${startIndex} … ${lastIndex}`;
+        }
+
+        // Moves the spacer's zero point up to `startIndex` without any visible jump.
+        function recompact() {
+            floor = startIndex;
+            setSpacerRows(INITIAL_SPACER_ROWS);
+            container.scrollTop = 0;
+            updateContent();
+        }
+
+        function goTo(target) {
+            floor = target;
+            startIndex = target;
+            setSpacerRows(INITIAL_SPACER_ROWS);
+            container.scrollTop = 0;
+            updateContent();
+        }
+
+        let ticking = false;
+        container.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const scrollTop = container.scrollTop;
+                    const newStartIndex = floor + BigInt(Math.floor(scrollTop / ROW_HEIGHT));
+
+                    if (newStartIndex !== startIndex) {
+                        startIndex = newStartIndex;
+                        updateContent();
+                    }
+
+                    const spacerHeightPx = spacerRows * ROW_HEIGHT;
+                    if (scrollTop + container.clientHeight > spacerHeightPx - GROWTH_MARGIN_PX) {
+                        if (spacerRows >= MAX_SPACER_ROWS) {
+                            recompact();
+                        } else {
+                            setSpacerRows(spacerRows + GROWTH_CHUNK_ROWS);
+                        }
+                    }
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Initial render
+        setSpacerRows(INITIAL_SPACER_ROWS);
+        updateContent();
+
+        // Jump-to-number and reset controls
+        const jumpInput = document.getElementById('jumpInput');
+        const jumpButton = document.getElementById('jumpButton');
+        const resetButton = document.getElementById('resetButton');
+
+        function jumpToNumber() {
+            try {
+                const target = BigInt(jumpInput.value.trim());
+                if (target < 0n) return;
+                goTo(target);
+            } catch (e) {
+                // ignore invalid input
+            }
+        }
+
+        jumpButton.addEventListener('click', jumpToNumber);
+        jumpInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') jumpToNumber();
+        });
+        resetButton.addEventListener('click', () => {
+            jumpInput.value = '';
+            goTo(0n);
+        });
+    </script>
+
+
+  <style>
+    .page {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      font-family: var(--sans);
+      background: var(--bg);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: 0.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header__title :global(.eyebrow) {
+      margin-bottom: 0.6rem;
+    }
+
+    .page-header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-header p {
+      max-width: 42rem;
+      margin: 0;
+      color: var(--muted);
+      font: 400 0.85rem/1.5 var(--sans);
+    }
+
+    .page-header nav {
+      display: flex;
+      flex-shrink: 0;
+      gap: 1.25rem;
+    }
+
+    .page-header nav a {
+      color: var(--muted);
+      font: 500 0.8rem var(--sans);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .page-header nav a:hover {
+      color: var(--text);
+    }
+
+    .jump-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .jump-bar label {
+      color: var(--muted);
+      font: 500 0.75rem var(--mono);
+    }
+
+    .jump-bar input {
+      width: 14rem;
+      padding: 0.35rem 0.6rem;
+      color: var(--text);
+      font: 400 0.85rem var(--mono);
+      background: var(--panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 4px;
+    }
+
+    .jump-bar input:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 2px;
+    }
+
+    .jump-bar button {
+      padding: 0.4rem 0.9rem;
+      color: var(--text);
+      font: 600 0.75rem var(--sans);
+      background: var(--panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .jump-bar button:hover {
+      border-color: var(--purple);
+    }
+
+    .jump-bar button.secondary {
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .jump-bar button.secondary:hover {
+      color: var(--text);
+      border-color: var(--border-bright);
+    }
+
+    .container {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-color: var(--border-bright) var(--bg);
+      scrollbar-width: thin;
+    }
+
+    .container::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .container::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    .container::-webkit-scrollbar-thumb {
+      background: var(--border-bright);
+      border-radius: 5px;
+    }
+
+    #scrollSpacer {
+      width: 1px;
+    }
+
+    #virtualContent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      will-change: transform;
+    }
+
+    .table-head table,
+    table.virtual-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .table-head {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border-bright);
+    }
+
+    th {
+      height: 40px;
+      padding: 0 0.5rem;
+      color: var(--muted);
+      font: 600 0.7rem var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: left;
+      border-right: 1px solid var(--border);
+    }
+
+    th:first-child {
+      width: 8rem;
+      text-align: right;
+    }
+
+    th:last-child {
+      border-right: none;
+    }
+
+    /* Rows are injected via innerHTML at runtime, so Astro's scoped-style
+       attribute never reaches them — these rules must be :global. */
+    :global(table.virtual-table td) {
+      height: 40px;
+      padding: 0 0.5rem;
+      overflow: hidden;
+      color: var(--text);
+      font: 400 0.85rem/40px var(--mono);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      transition: background 0.1s ease;
+    }
+
+    :global(table.virtual-table td:first-child) {
+      width: 8rem;
+      color: var(--quiet);
+      text-align: right;
+    }
+
+    :global(table.virtual-table td:last-child) {
+      border-right: none;
+    }
+
+    :global(table.virtual-table tbody tr:nth-child(even) td) {
+      background: var(--panel);
+    }
+
+    :global(table.virtual-table tbody tr:hover td) {
+      background: color-mix(in srgb, var(--purple) 12%, transparent);
+    }
+
+    :global(table.virtual-table td .lam) {
+      color: var(--purple);
+      font-weight: 500;
+    }
+
+    :global(table.virtual-table td .var) {
+      color: var(--green);
+    }
+
+    :global(table.virtual-table td .paren) {
+      color: var(--quiet);
+    }
+
+    .page-footer {
+      padding: 0.6rem 1.5rem;
+      color: var(--quiet);
+      font: 400 0.75rem var(--mono);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</BaseLayout>
