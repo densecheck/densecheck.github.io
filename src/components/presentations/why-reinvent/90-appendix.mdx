@@ -1,0 +1,135 @@
+<section>
+
+# Appendix
+
+<aside className="notes">
+
+Untimed backup slides.
+
+</aside>
+
+</section>
+
+<section>
+
+## Pairing two natural numbers
+
+<pre><code className="language-plaintext">{`function pair(a: nat, b: nat): nat {
+  if a < b then b * b + a
+  else a * a + a + b
+}
+
+function unpair(n: nat): (nat, nat)
+  ensures var (a, b) := unpair(n);
+          pair(a, b) == n`}</code></pre>
+
+<pre><code className="language-plaintext">{`lemma unpairPair(a: nat, b: nat)
+  ensures unpair(pair(a, b)) == (a, b)`}</code></pre>
+
+The main talk needs the contract. The square-root implementation supplies an efficient inverse.
+
+<aside className="notes">
+
+- Use this only if someone wants the arithmetic behind application nodes.
+- The pairing function visits integer lattice points in square shells.
+- `pair` is at least as large as either input, which helps prove recursive calls decrease.
+
+Code source: `densecheck-dafny/src/Pairing.dfy`
+
+</aside>
+
+</section>
+
+<section>
+
+## Closed-term validity predicate
+
+<pre><code className="language-plaintext">{`predicate isClosedRec(l: nat) {
+  match this
+  case IDX(value) => value < l
+  case ABS(body) => body.isClosedRec(l + 1)
+  case APP(func, arg) =>
+    func.isClosedRec(l) && arg.isClosedRec(l)
+}
+
+predicate isClosed() {
+  this.isClosedRec(0)
+}`}</code></pre>
+
+The predicate states the invariant independently of the enumerator.
+
+<aside className="notes">
+
+- `l` is the number of binders available at the current location.
+- At the top level, no variable index is valid.
+- An abstraction increments the available binder count.
+- Each application child sees the same binder environment.
+
+Code source: `densecheck-dafny/src/Lambdas.dfy`
+
+</aside>
+
+</section>
+
+<section>
+
+## Design dimensions for enumerative testing
+
+| Dimension | Examples |
+|---|---|
+| Generation abstraction | Streams, random-access functions, symbolic terms |
+| Search metric | Depth, size, cost, Gödel index |
+| Invariant handling | Filtering, pruning, direct construction |
+| Traversal | Breadth first, depth first, indexed sampling |
+
+Each choice changes performance, guarantees, or the meaning of “small.”
+
+<aside className="notes">
+
+- This slide preserves the broader taxonomy from the original research notes.
+- SmallCheck and LeanCheck emphasize bounded structural enumeration.
+- Feat provides functional random access over size-indexed enumerations.
+- DenseCheck experiments with natural-number indexing and reusable constructions.
+
+</aside>
+
+</section>
+
+<section>
+
+## Important distinctions
+
+- Exhausting an input prefix does not establish code coverage
+- A proven enumerator does not prove the client program
+- The lowest failing index can differ from the smallest counterexample
+- Enumerating expressions does not enumerate exactly the true statements
+- A bijection assigns addresses before it supplies interpretation
+
+<aside className="notes">
+
+- Use this slide when the audience pushes on overclaiming.
+- These distinctions keep the practical and speculative parts compatible.
+
+</aside>
+
+</section>
+
+<section>
+
+## References
+
+- Runciman, Naylor, and Lindblad. [*SmallCheck and Lazy SmallCheck*](https://doi.org/10.1145/1543134.1411292), 2008.
+- Duregård, Jansson, and Wang. [*Feat: Functional Enumeration of Algebraic Types*](https://doi.org/10.1145/2364506.2364515), 2012.
+- Keles et al. [*Etna: An Evaluation Platform for Property-Based Testing*](https://arxiv.org/abs/2603.27002), 2026.
+- Bolan et al. [*The Equational Theories Project*](https://arxiv.org/abs/2512.07087), 2025.
+- Stanford Encyclopedia of Philosophy. [*The Church-Turing Thesis*](https://plato.stanford.edu/entries/church-turing/).
+- NASA. [*Golden Record Overview*](https://science.nasa.gov/mission/voyager/voyager-golden-record-overview/).
+
+<aside className="notes">
+
+- Local source PDFs for SmallCheck, Feat, and Etna also live in the ChatGPT project source collection.
+- The Dafny source lives in the sibling `densecheck-dafny` repository.
+
+</aside>
+
+</section>

@@ -1,0 +1,140 @@
+<section>
+
+## Research questions
+
+- How should the space be ordered?
+- Can richer valid inputs be constructed directly?
+- Which enumeration guarantees compose?
+- Can indexed spaces support mathematical AI?
+
+<aside className="notes">
+
+**Timing:** 18:00 to 19:00
+
+- Label this section honestly. These are opportunities to investigate, not demonstrated advantages of DenseCheck.
+- The goal is to show that a small bijection opens real tool-design and empirical questions.
+
+</aside>
+
+</section>
+
+<section>
+
+## Ordering controls which bugs appear first
+
+Possible notions of “small” include:
+
+- Constructor depth
+- Total syntax size
+- Balance among constructors
+- Gödel index
+- Domain-specific cost
+
+The best order can depend on the workload and the property.
+
+<small className="muted">Etna found that changing input order allowed SmallCheck to solve 17 additional tree-workload tasks within its time limit.</small>
+
+<aside className="notes">
+
+**Timing:** 19:00 to 20:45
+
+- A bijection is also a search policy because real test runs stop.
+- Etna's 2026 enumerator-sensitivity experiment changed whether tree inputs appeared before or after integer inputs. SmallCheck solved 17 additional tasks with the tree-last order in the tested BST and RBT workloads.
+- Constructor ordering also changes early examples.
+- Ask which orderings expose particular classes of bugs sooner.
+- Shrinking remains related but separate. The lowest index need not be the simplest explanation of a failure.
+
+Source: [Etna, section 4.3](https://arxiv.org/abs/2603.27002)
+
+</aside>
+
+</section>
+
+<section>
+
+## Validity and sampling
+
+### Construct the intended space
+
+- Closed terms instead of arbitrary terms
+- Well-typed terms instead of syntax that will be rejected
+- Structures satisfying domain invariants
+
+### Explore it in more than one way
+
+- Exhaust small regions
+- Sample larger regions by index
+- Adapt the sampling policy without changing the decoder
+
+<small className="muted">Feat provides precedent for functional enumeration with exhaustive testing and random sampling.</small>
+
+<aside className="notes">
+
+**Timing:** 20:45 to 22:15
+
+- Direct construction can avoid spending most of the test budget on rejected values.
+- Richer constraints make coverage and efficiency harder to establish.
+- Feat defines efficiently computable functional enumerations and an algebra closed under sums, products, guarded recursion, and bijections.
+- The research question concerns the tradeoff among validity guarantees, coverage, distribution, and computational cost.
+
+Source: [Feat](https://doi.org/10.1145/2364506.2364515)
+
+</aside>
+
+</section>
+
+<section>
+
+## Verified enumeration components
+
+| Component | Proof obligation |
+|---|---|
+| Choice | Constructor regions remain disjoint and complete |
+| Product | Pairing and unpairing are inverses |
+| Recursion | Every recursive lookup makes progress |
+| Constraint | The encoding covers exactly the valid subset |
+
+Research goal: assemble enumerators while reusing their correctness arguments.
+
+<aside className="notes">
+
+**Timing:** 22:15 to 23:30
+
+- This is the direction of the Gödelian toolkit.
+- The current `CombinedChoice` prototype composes generation behavior, but it does not yet derive the full bijection proof automatically.
+- A mature toolkit might pair each construction with laws that compose.
+- Algebra, combinatorics, type theory, and formal verification all have useful ideas to contribute.
+
+Code sources:
+
+- `densecheck-dafny/src/GodelianToolkit02.dfy`
+- `densecheck-dafny/src/Pairing.dfy`
+
+</aside>
+
+</section>
+
+<section>
+
+## Indexed spaces for mathematical AI
+
+1. Decode an index as an expression, equation, proposition, or proof task
+2. Ask a system for a proof, program, or counterexample
+3. Check the result with a verifier
+4. Record difficulty, duplication, and discovered relationships
+
+An unlimited supply of candidates does not automatically create a useful curriculum.
+
+<aside className="notes">
+
+**Timing:** 23:30 to 25:00
+
+- Present this as a research environment rather than a solved training recipe.
+- Indexing makes candidates reproducible and supports exact partitions of a search space.
+- A checker can turn open-ended generation into a feedback loop.
+- The difficult work is choosing spaces and orderings that produce varied, meaningful, appropriately difficult problems.
+- This idea leads naturally to the Equational Theories Project.
+
+</aside>
+
+</section>

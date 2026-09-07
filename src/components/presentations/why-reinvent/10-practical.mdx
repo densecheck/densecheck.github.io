@@ -1,0 +1,343 @@
+<section>
+
+## One specification, three confidence mechanisms
+
+| Mechanism | What the computer does | Result |
+|---|---|---|
+| Random property testing | Samples generated examples | Evidence and counterexamples |
+| Enumerative property testing | Checks an ordered region | A complete result for that region |
+| Formal verification | Checks a general argument | A theorem for every permitted input |
+
+The property can stay the same while the confidence mechanism changes.
+
+<aside className="notes">
+
+**Timing:** 2:00 to 3:30
+
+- Start from the familiar purpose of property-based testing: write intended behavior as executable code, then let the computer look for a counterexample.
+- Enumeration replaces random choice with predictable, indexable cases.
+- Proof uses induction and logic instead of a finite collection of examples.
+- Avoid presenting this as a hierarchy where testing is worthless and proof is perfect. Each mechanism has a different cost and catches different mistakes.
+
+</aside>
+
+</section>
+
+<section>
+
+## Indexed examples
+
+<pre><code className="language-plaintext">{`for n in 0 .. bound:
+    value = decode(n)
+    check(property(value))`}</code></pre>
+
+- Re-run a failure using its index
+- Resume a run from a known position
+- Divide ranges among workers
+- Record the exact prefix that was checked
+- Sample indices when exhaustive testing costs too much
+
+<small className="muted">The guarantee covers the chosen input region. It does not imply code coverage or coverage of every interesting behavior.</small>
+
+<aside className="notes">
+
+**Timing:** 3:30 to 5:00
+
+- A stable index acts as the address of a test value under a fixed enumeration.
+- This gives deterministic replay and makes partitioning straightforward.
+- "Exhaustive" always needs a scope. For an infinite space, a real test run checks a finite region.
+- Sampling and enumeration can complement each other. An indexed space does not force one traversal strategy.
+- SmallCheck is a classic example of bounded exhaustive testing over small values.
+
+</aside>
+
+</section>
+
+<section>
+
+## Lambda calculus as a test case
+
+- Alonzo Church developed lambda calculus in the 1930s
+- It models computation using functions and substitution
+- Alan Turing developed a very different machine model
+- The two models capture the same class of computable functions
+- Lambda syntax is tiny enough to write and transform on paper
+
+<aside className="notes">
+
+**Timing:** 5:00 to 6:00
+
+- Keep the history informal and short.
+- Church attacked computation through functions. Turing independently described an abstract machine and later studied under Church at Princeton.
+- The equivalence concerns the formal models. The Church-Turing thesis connects those models to the informal idea of an effective mechanical procedure.
+- Lambda calculus works well here because it is minimal, universal, and connected to features in modern programming languages.
+
+Sources:
+
+- [The Church-Turing Thesis](https://plato.stanford.edu/entries/church-turing/)
+- [Alan Turing's Princeton University File](https://universityarchives.princeton.edu/2014/11/alan-turings-princeton-university-file-available-online/)
+
+</aside>
+
+</section>
+
+<section>
+
+## Three forms of lambda terms
+
+| Form | Example | Meaning |
+|---|---|---|
+| Variable | `x` | Refer to a value |
+| Abstraction | `λx.x` | Define a function |
+| Application | `(λx.x) y` | Apply a function |
+
+<pre><code className="language-plaintext">{`(λx.x) y  ⟶  y`}</code></pre>
+
+Names such as `ID` or `TRUE` are abbreviations, not a fourth language construct.
+
+<aside className="notes">
+
+**Timing:** 6:00 to 7:00
+
+- Use the recorded handwriting here if available.
+- Explain lambda as "a function that takes x and returns x."
+- Reduction substitutes the argument for the bound variable.
+- Parentheses and names help humans read the expression, but the core language still contains only variables, abstractions, and applications.
+
+</aside>
+
+</section>
+
+<section>
+
+## Boolean logic from functions
+
+<pre><code className="language-plaintext">{`TRUE  = λa.λb.a        choose the first argument
+FALSE = λa.λb.b        choose the second argument
+
+AND   = λp.λq.p q FALSE`}</code></pre>
+
+<pre><code className="language-plaintext">{`AND TRUE
+= (λp.λq.p q FALSE) TRUE
+= λq.TRUE q FALSE
+= λq.q`}</code></pre>
+
+Functions alone can express recognizable computation.
+
+<aside className="notes">
+
+**Timing:** 7:00 to 8:30
+
+- Work this reduction by hand and pause on the result.
+- `AND TRUE` becomes identity because `TRUE` chooses its first argument.
+- Applying the resulting function to `FALSE` returns `FALSE`.
+- This is the emotional payoff of the lambda introduction. A tiny symbolic system already contains familiar logic.
+- Skip OR unless the audience asks for another example.
+
+</aside>
+
+</section>
+
+<section>
+
+## Binding structure
+
+| Named terms | de Bruijn terms |
+|---|---|
+| `λx.x` and `λy.y` | `λ.0` |
+| `TRUE = λa.λb.a` | `λ.λ.1` |
+| `FALSE = λa.λb.b` | `λ.λ.0` |
+
+- `0` refers to the nearest enclosing binder
+- `1` refers to the next binder outward
+- A closed term has no unbound variable
+
+The representation records binding structure without depending on parameter names.
+
+<aside className="notes">
+
+**Timing:** 8:30 to 10:00
+
+- Draw a line from each variable occurrence to the lambda that binds it.
+- Renaming x to y does not change that structure. The vocabulary is alpha-equivalence.
+- Contrast `λx.λy.x` with `λx.λy.y`. The names alone do not matter, but the binding relationship does.
+- De Bruijn indices make the relationship structural and give the enumerator a canonical representation.
+- Clarify that this only collapses changes to bound-variable names. It does not identify every pair of programs that compute the same result.
+
+</aside>
+
+</section>
+
+<section>
+
+## Numbering the syntax tree
+
+<pre><code className="language-plaintext">{`datatype Term =
+  | IDX(value: nat)
+  | ABS(body: Term)
+  | APP(func: Term, arg: Term)
+
+function natToTerm(n: nat): Term {
+  var q := n / 3;
+  match n % 3
+  case 0 => IDX(q)
+  case 1 => ABS(natToTerm(q))
+  case 2 =>
+    var (x, y) := unpair(q);
+    APP(natToTerm(x), natToTerm(y))
+}`}</code></pre>
+
+The remainder selects the constructor. The quotient carries its contents.
+
+<aside className="notes">
+
+**Timing:** 10:00 to 12:00
+
+- The datatype mirrors the three forms introduced on paper.
+- Division by three separates the constructor tag from its payload.
+- IDX uses one natural number. ABS recursively decodes one child.
+- APP needs two child indices, so `unpair` splits one natural number into a pair.
+- Explain the contract of pairing here. Keep the square-root arithmetic in the appendix.
+- This first function enumerates all raw terms, including terms with free variables. The next slide adds the closed-term constraint.
+
+Code source: `densecheck-dafny/src/Lambdas.dfy`
+
+</aside>
+
+</section>
+
+<section className="dense-slide">
+
+## Enumerating closed terms directly
+
+At a given binder depth:
+
+- `IDX` may select only an available binder
+- `ABS` adds one available binder
+- `APP` keeps the same binder depth in both children
+
+<pre><code className="language-plaintext">{`function intToClosedTerm(n: nat): Term
+  ensures intToClosedTerm(n).isClosed()`}</code></pre>
+
+| Index | Closed term |
+|---:|---|
+| 0 | `λ.0` |
+| 1 | `(λ.0) (λ.0)` |
+| 2 | `λ.λ.0` |
+| 6 | `λ.λ.1` |
+
+<aside className="notes">
+
+**Timing:** 12:00 to 13:30
+
+- A closed term gives every variable occurrence an enclosing binder.
+- The construction tracks how many binders are currently available and reserves indices for them.
+- Under an abstraction, one more variable becomes legal. Application passes the same environment to each child.
+- The postcondition states that every decoded value is closed.
+- The concrete implementation uses `l + 1` as the number of available binders and starts the top level at `l = -1`. Keep that convention out of the main explanation unless someone asks.
+
+Code source: `densecheck-dafny/src/Lambdas.dfy`
+
+</aside>
+
+</section>
+
+<section>
+
+## A bijection has two obligations
+
+| Round trip | What it establishes |
+|---|---|
+| `decode(encode(term)) == term` | Every valid term has an address |
+| `encode(decode(n)) == n` | Different addresses remain distinct |
+
+Together, the laws establish a bijection between natural numbers and closed terms.
+
+<pre><code className="language-plaintext">{`lemma anyClosedTermRoundTrips(term: Term)
+  requires term.isClosed()
+  ensures intToClosedTerm(closedTermToInt(term)) == term
+
+lemma natToTermRoundTrip(n: nat)
+  ensures closedTermToInt(intToClosedTerm(n)) == n`}</code></pre>
+
+<aside className="notes">
+
+**Timing:** 13:30 to 15:00
+
+- These are the same kinds of round-trip properties that we could test with generated examples.
+- The first direction says the decoder reaches every valid term.
+- The second direction prevents two natural numbers from collapsing onto the same term.
+- Together they establish coverage and uniqueness.
+- The names in the source mix `int` and `nat`, but all public indices shown here are natural numbers.
+
+Code source: `densecheck-dafny/src/Lambdas.dfy`
+
+</aside>
+
+</section>
+
+<section>
+
+## The abstraction proof case
+
+<pre><code className="language-plaintext">{`lemma roundTripTermToNat(term: Term)
+  ensures natToTerm(termToNat(term)) == term
+{
+  match term
+  case ABS(body) =>
+    roundTripTermToNat(body);
+    var b := termToNat(body);
+
+    assert natToTerm(b) == body;
+    assert natToTerm(termToNat(term))
+           == ABS(natToTerm(b));
+}`}</code></pre>
+
+- `ensures` states the obligation
+- The recursive call supplies the smaller case
+- Dafny checks the constructor arithmetic and termination
+
+<aside className="notes">
+
+**Timing:** 15:00 to 16:30
+
+- This is an abbreviated excerpt. The source includes arithmetic assertions that expose the quotient and remainder facts to Dafny.
+- Assume the body round-trips. Encoding the abstraction adds its constructor tag. Decoding removes the tag and recursively recovers the body.
+- The shape resembles a property-based test, but the recursive lemma establishes the claim for every term.
+- This is the practical gateway into formal verification: the property already says what you need to prove.
+
+Code source: `densecheck-dafny/src/Lambdas.dfy`
+
+</aside>
+
+</section>
+
+<section>
+
+## DenseCheck as a controlled search
+
+<pre><code className="language-plaintext">{`position 247
+    decode with the current enumeration
+    evaluate the property
+    record pass or failure at position 247`}</code></pre>
+
+- The position serves as a replay token
+- Ranges support checkpointing and parallel work
+- A finite prefix can be exhausted
+- Randomly chosen positions reuse the same decoder
+
+<small className="muted">The first failing position can differ from the smallest syntax tree. Stability also depends on keeping the enumeration definition fixed.</small>
+
+<aside className="notes">
+
+**Timing:** 16:30 to 18:00
+
+- Connect the proof back to the testing tool.
+- The verified bijection makes the input space accountable. The property under test remains a separate specification.
+- A correct enumeration does not prove the client program correct.
+- The lowest failing index only means "first in this order." This limitation creates the first research question.
+- Transition: once the construction works, what would make its ordering and representation useful for finding bugs sooner?
+
+</aside>
+
+</section>
